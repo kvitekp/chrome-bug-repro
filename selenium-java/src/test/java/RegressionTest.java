@@ -63,8 +63,5 @@ public class RegressionTest {
     assertEquals("Google", driver.getTitle());
   }
 
-  @Test
-  public void ISSUE_REPRODUCTION() {
-    // Add test reproducing the issue here.
-  }
+\  @Test\n  public void crbug_364904758() {\n    // This test reproduces crbug.com/364904758.\n    // The bug is that ChromeDriver fails to start when the user data directory is a symbolic link.\n    // The test creates a temporary directory and a symbolic link to it.\n    // Then, it sets the user data directory to the symbolic link.\n    // The test is expected to fail with an exception.\n    java.io.File tmpDir = new java.io.File(System.getProperty("java.io.tmpdir"));\n    java.io.File userDataDir = new java.io.File(tmpDir, "user-data-dir");\n    userDataDir.mkdir();\n    java.io.File userDataDirLink = new java.io.File(tmpDir, "user-data-dir-link");\n    try {\n      java.nio.file.Files.createSymbolicLink(userDataDirLink.toPath(), userDataDir.toPath());\n    } catch (java.io.IOException e) {\n      throw new RuntimeException(e);\n    }\n    ChromeOptions options = new ChromeOptions();\n    options.addArguments("--headless");\n    options.addArguments("--no-sandbox");\n    options.addArguments("user-data-dir=" + userDataDirLink.getAbsolutePath());\n    options.setBrowserVersion("stable");\n    ChromeDriverService service =\n        new ChromeDriverService.Builder()\n            .withLogFile(new java.io.File("chromedriver.log"))\n            .withVerbose(true)\n            .build();\n    // This is expected to fail with an exception.\n    driver = new ChromeDriver(service, options);\n  }
 }

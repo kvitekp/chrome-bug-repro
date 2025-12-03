@@ -7,7 +7,7 @@ Your task is to triage a ChromeDriver bug report using this pre-configured bug r
 **Workflow:**
 
 1.  **Analyze the Bug Report:**
-    *   Thoroughly read the bug description, summary, and all comments on `crbug.com/<BUG_ID>` to understand the issue.
+    *   Thoroughly read the bug description, summary, and all comments on `https://issues.chromium.org/issues/<BUG_ID>` to understand the issue.
     *   Identify the operating system (identified usually by `OS:`), programming language, and any other technologies required to reproduce the bug.
     *   Print operating system, programming language and technologies identified to the user.
 

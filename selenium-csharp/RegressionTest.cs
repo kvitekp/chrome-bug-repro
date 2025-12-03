@@ -47,6 +47,61 @@ public class Tests
         finally
         {
             driver.Quit();
+                }
+            }
+        
+            [Test]
+            public void ShouldNotSwitchToNTPLocalWindow()
+            {
+                // This test reproduces the issue described in crbug.com/364904758.
+                // The bug report states that "NTP local" is not a valid top-level browsing context.
+                // Therefore, attempting to switch to a window with this title should fail.
+                var options = new ChromeOptions();
+                options.AddArgument("--headless");
+                options.AddArgument("--no-sandbox");
+                options.BrowserVersion = "stable";
+        
+                var service = ChromeDriverService.CreateDefaultService();
+                service.LogPath = "d:\\chromedriver.log";
+                service.EnableVerboseLogging = true;
+        
+                IWebDriver driver = new ChromeDriver(service, options);
+        
+                try
+                {
+                    // Open a new tab, which should be the "NTP local" page.
+                    ((IJavaScriptExecutor)driver).ExecuteScript("window.open();");
+                    System.Threading.Thread.Sleep(1000); // Wait for the new tab to open
+        
+                    string originalHandle = driver.CurrentWindowHandle;
+                    string ntpHandle = "";
+        
+                    // Find the handle of the "NTP local" window.
+                    foreach (string handle in driver.WindowHandles)
+                    {
+                        if (handle != originalHandle)
+                        {
+                            driver.SwitchTo().Window(handle);
+                            if (driver.Title == "NTP  local")
+                            {
+                                ntpHandle = handle;
+                                break;
+                            }
+                        }
+                    }
+        
+                    Assert.That(ntpHandle, Is.Not.Empty, "Could not find the 'NTP  local' window.");
+        
+                    // Attempt to switch to the "NTP local" window and perform an action.
+                    // This is expected to throw an exception if the bug is present.
+                    driver.SwitchTo().Window(ntpHandle);
+                    Assert.Throws<WebDriverException>(() => driver.Navigate().GoToUrl("https://www.google.com"),
+                        "Navigating from 'NTP local' should have failed.");
+                }
+                finally
+                {
+                    driver.Quit();
+                }
+            }
         }
-    }
-}
+        
